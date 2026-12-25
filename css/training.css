@@ -53,3 +53,14 @@ body.training #hm2-avatar{background:none;border:1px solid #c8a564;color:#e4c686
 .dh-track{display:block;height:6px;border-radius:6px;background:#e9ecf1;margin-top:6px}.dh-track u{display:block;height:100%;border-radius:6px;background:#0d1b2e}
 .dh-next{background:linear-gradient(135deg,#e7cc91,#c8a057);border-radius:16px;padding:16px;color:#16223a}.dh-next h2{margin:2px 0;font-size:17px}
 #tr-dash .dh-next small{color:#4a3a18}.dh-next .dh-track{background:#ffffff80;margin-bottom:12px}
+/* یک‌دست شدن رنگ‌ها و حذف اسکرول اضافه */
+body.expo-only.training{--mb-paper:#eef0f3;--mb-paper2:#fff;--mb-ink:#101c2c;--mb-sub:#6b7788;--mb-teal:#0d1b2e;--bg:#eef0f3;--muted:#6b7788;background:#eef0f3}
+body.training #app{background:#eef0f3;min-height:0;padding-bottom:0}
+body.training main#main{padding-bottom:0}
+body.training #screen-home.screen{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.training #tr-home{padding-bottom:0}
+body.training #tr-grid,body.training #tr-soon:empty,body.training #tr-extra:empty{display:none}
+body.training .hm2-head{box-shadow:none!important}
+body.training #hm2-avatar{outline:0;box-shadow:none}
+.dh-hero{background:#0d1b2e}
+.dh-card .dh-line b{color:#101c2c}
