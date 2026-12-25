@@ -72,61 +72,68 @@ body.training #hm2-avatar{outline:0;box-shadow:none}
 .tr-field .tr-mic[hidden]{display:none!important}
 .tr-field .mic-status{display:block;min-height:0}.mic-hint{display:block;font-size:11.5px;color:#6b7788}
 
-/* ===== پوسته‌ی سبز زمردی ===== */
-body.training{--em-bg:#0e4a40;--em-head:#072f29;--em-card:#175c50;--em-line:#ffffff24;--em-sub:#bcd5cd;--em-gold:#d9b56c}
-body.expo-only.training{--mb-paper:#0e4a40;--mb-paper2:#175c50;--mb-ink:#fff;--mb-sub:#bcd5cd;--mb-teal:#d9b56c;--bg:#0e4a40;--card:#175c50;--ink:#fff;--muted:#bcd5cd;--line:#ffffff24;background:var(--em-bg);color:#fff}
-body.training #app,body.training #screen-home,body.training #screen-home.screen{background:var(--em-bg)!important}
-body.training .hm2-head,body.training .dh-hero{background:var(--em-head)!important}
-body.training .dh-hero{border-bottom:2px solid var(--em-gold);border-radius:0}
-body.training .hm2-head .hm2-date,#tr-dash .dh-hero small{color:var(--em-sub)}
-.dh-hero h2{margin:0 0 6px;font-size:18px;color:#fff;border-right:4px solid var(--em-gold);padding-right:8px}.dh-score h2{border:0;padding:0}
-.dh-guide{list-style-type:persian;margin:0;padding:0 20px 0 0;font-size:13px;line-height:2}.dh-guide li::marker{color:var(--em-gold)}.dh-guide li.ok{color:var(--em-sub);text-decoration:line-through}
-.ring{background:conic-gradient(var(--em-gold) var(--p),#ffffff24 0)}.ring i{background:var(--em-head)}
-#tr-dash h3{color:#fff}#tr-dash h3 button{color:var(--em-gold)}
-.dh-card{background:var(--em-card);border-radius:8px;border-right:3px solid var(--em-gold)}
-.dh-card .dh-line b{color:#fff}#tr-dash small{color:var(--em-sub)}.dh-line+.dh-line{border-top-color:var(--em-line)}
-.dh-line em,.dh-line button,.dh-next button{background:var(--em-gold);color:var(--em-head)}
-.dh-line>i{background:var(--em-head);color:var(--em-gold)}
-.dh-track{background:var(--em-line)}.dh-track u{background:var(--em-gold)}
-.dh-next{border-radius:8px}#tr-dash .dh-next small{color:#3c3012}.dh-next .dh-track u{background:var(--em-head)}
-#tr-news,.tr-card{background:var(--em-card);color:#fff}
-body.training #bottom-nav{background:var(--em-head)!important;border-top-color:var(--em-line)!important}
-body.training #bottom-nav .bn-item[data-tr]{color:#8fb0a6!important}body.training #bottom-nav .bn-item[data-tr=home]{color:var(--em-gold)!important}
-body.training:has(#screen:not([hidden])>.more-pad) #bottom-nav .bn-item[data-tr=home]{color:#8fb0a6!important}
-body.training:has(#screen:not([hidden])>.more-pad) #bottom-nav .bn-item[data-tr=more]{color:var(--em-gold)!important}
-body.training #screen{background:var(--em-bg);color:#fff}
-body.training #screen header{background:var(--em-head);border-bottom:2px solid var(--em-gold)}
-body.training #screen header>b{font-size:19px;border-right:4px solid var(--em-gold);padding-right:8px}
-body.training #screen header button{border-color:var(--em-line);color:#fff;font-size:12px;padding:6px 12px}
-body.training #screen button{border-color:var(--em-line);color:#fff}
-body.training #screen input,body.training #screen textarea,body.training #screen select,body.training #tr-extra input{background:#fff;color:#101c2c;border-color:transparent}
-body.training #screen .box{background:var(--em-card);border:0;border-right:3px solid var(--em-gold)}
-body.training #screen .box h3{background:var(--em-head);color:var(--em-gold)}
-body.training #screen .btn{background:var(--em-gold);border-color:var(--em-gold);color:var(--em-head);font-weight:700}
-body.training #screen .item{background:var(--em-card);font-size:14px}
-body.training #screen .item.on{background:var(--em-head);border-color:var(--em-gold)}
-body.training #screen .danger{background:#8f2f2a;border-color:#c8645c;color:#fff}
-body.training #screen td{border-color:var(--em-line)}body.training #screen progress{accent-color:var(--em-gold)}
-body.training #screen .tr-field button.tr-mic,body.training #tr-extra .tr-field button.tr-mic{background:var(--em-head);color:var(--em-gold)}
+/* ===== پوسته‌ی سبز و سفید ===== */
+body.training{--g:#00805f;--g2:#006a50;--ink2:#14241f;--sub2:#55645f;--edge:#e3ebe8;--gold:#ffd05a}
+body.expo-only.training{--mb-paper:#fff;--mb-paper2:#f4f8f7;--mb-ink:#14241f;--mb-sub:#55645f;--mb-teal:#00805f;--bg:#fff;--card:#fff;--ink:#14241f;--muted:#55645f;--line:#e3ebe8;--brand:#00805f;--brand-dark:#00805f;background:#fff;color:var(--ink2)}
+body.training #app,body.training #screen-home,body.training #screen-home.screen{background:#fff}
+/* سربرگ */
+body.training .hm2-head{background:var(--g)!important;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:10px}
+body.training .hm2-head .hm2-hbtns{order:-1}
+body.training .hm2-head .hm2-greet{font-size:18px;line-height:1.5;margin:0}
+body.training .hm2-head .hm2-date{color:#d5f3e8;font-size:12px;margin:0}
+body.training #hm2-avatar{background:#ffffff26;border:1px solid #ffffff59;color:#fff}
+#tr-dash .dh-hero{margin:0 -14px;background:linear-gradient(180deg,var(--g),var(--g2));color:#fff;padding:8px 16px 44px;border-radius:0 0 26px 26px}
+#tr-dash .dh-hero small{color:#d5f3e8}
+.ring{background:conic-gradient(var(--gold) var(--p),#ffffff40 0)}.ring i{background:var(--g2)}
+.dh-todo{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 20px #00322530}
+#tr-dash .dh-todo small{color:var(--sub2)}.dh-todo b{display:block;color:var(--ink2);font-size:15px;margin:2px 0 8px}
+.dh-todo span{display:flex;gap:4px}.dh-todo u{flex:1;height:6px;border-radius:6px;background:var(--edge)}.dh-todo u.ok{background:var(--g)}
+#tr-dash .dh-kpi{display:flex;gap:8px;margin:-28px 0 0;position:relative;background:none;border:0;padding:0}
+#tr-dash .dh-kpi div{flex:1;background:#fff;border-radius:14px;padding:10px 4px;text-align:center;box-shadow:0 6px 18px #00000017;border-bottom:3px solid var(--g)}
+#tr-dash .dh-kpi b{display:block;font-size:21px;color:var(--g)}#tr-dash .dh-kpi small{color:var(--sub2)}
+/* کارت‌های خانه */
+#tr-dash h3{color:var(--ink2);font-size:15px}#tr-dash h3 button{color:var(--g);font-weight:700}
+.dh-card{border:1px solid var(--edge);border-radius:14px;box-shadow:0 4px 14px #0000000d}
+.dh-line em,.dh-line button,.dh-next button{background:var(--g);color:#fff}
+.dh-line>i{background:#fff4d6;color:#8a6200}.dh-track u{background:var(--g)}
+body.training #bottom-nav{border-top-color:var(--edge)!important}
+body.training #bottom-nav .bn-item[data-tr=home]{color:var(--g)!important}
+body.training:has(#screen:not([hidden])>.more-pad) #bottom-nav .bn-item[data-tr=home]{color:#6b7788!important}
+body.training:has(#screen:not([hidden])>.more-pad) #bottom-nav .bn-item[data-tr=more]{color:var(--g)!important}
+/* صفحه‌های داخلی */
+body.training #screen{background:#fff;color:var(--ink2)}
+body.training #screen header{background:var(--g);color:#fff;border:0;border-radius:0 0 18px 18px}
+body.training #screen header>b{font-size:19px}
+body.training #screen header button{color:#fff;border-color:#ffffff59;font-size:12px;padding:6px 12px}
+body.training #screen button{border-color:var(--edge);color:var(--ink2)}
+body.training #screen input,body.training #screen textarea,body.training #screen select,body.training #tr-extra input{border:1.5px solid #cfdcd7;background:#fff;color:var(--ink2)}
+body.training #screen .box{background:#fff;border:1px solid var(--edge);border-radius:14px;box-shadow:0 4px 14px #0000000d}
+body.training #screen .box h3{background:#eaf6f2;color:var(--g2);border-radius:13px 13px 0 0}
+body.training #screen .btn{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+body.training #screen .item{border-radius:12px;box-shadow:0 3px 10px #0000000d;font-size:14px}
+body.training #screen .item.on{background:#eaf6f2;border:2px solid var(--g)}
+body.training #screen .danger{color:#b3261e;border-color:#efc4c0;background:#fff5f4}
+body.training #screen progress{accent-color:var(--g)}
+body.training #screen .tr-field button.tr-mic,body.training #tr-extra .tr-field button.tr-mic{background:var(--g);border-color:var(--g);color:#fff}
 body.training #screen .tr-field button.tr-mic.is-listening{background:#a32d2d}
-body.training .mic-hint{color:var(--em-sub)}
 /* صفحه‌ی بیشتر: نوار پایین دیده می‌شود */
 body.training #screen:has(>.more-pad){bottom:calc(64px + env(safe-area-inset-bottom))}
-body.training #screen .more-pad .item{border:0;border-right:3px solid var(--em-gold);padding:14px;margin:0;font-weight:700}
-body.training #screen .more-pad .item.danger{border-color:#e2857c;margin-top:16px;text-align:center}
+body.training #screen .more-pad .item{padding:14px;margin:0;font-weight:700}
+body.training #screen .more-pad .item.danger{margin-top:16px;text-align:center}
 /* فهرست آزمون‌ها */
-.qz-stats{display:flex;text-align:center;background:var(--em-head);border-radius:8px;padding:8px 0}.qz-stats div{flex:1}.qz-stats div+div{border-right:1px solid var(--em-line)}
-.qz-stats b{display:block;font-size:18px;color:var(--em-gold)}.qz-stats small{font-size:11px;color:var(--em-sub)}
-body.training #screen .item.qz{display:flex;align-items:center;gap:12px;border:0;border-right:3px solid var(--em-gold);margin:0}
-.qz i{font-style:normal;font-size:18px;font-weight:700;color:var(--em-gold)}.qz div{flex:1}.qz b{display:block;font-size:15px}.qz small{display:block;font-size:11.5px;color:var(--em-sub)}
-.qz span{display:block;height:4px;background:var(--em-line);margin-top:6px}.qz u{display:block;height:100%;background:var(--em-gold)}
+.qz-stats{display:flex;gap:8px;text-align:center}.qz-stats div{flex:1;border:1px solid var(--edge);border-bottom:3px solid var(--g);border-radius:12px;padding:8px 0}
+.qz-stats b{display:block;font-size:18px;color:var(--g)}.qz-stats small{font-size:11px;color:var(--sub2)}
+body.training #screen .item.qz{display:flex;align-items:center;gap:12px;margin:0}
+.qz i{font-style:normal;font-size:16px;font-weight:700;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#eaf6f2;color:var(--g)}
+.qz div{flex:1}.qz b{display:block;font-size:15px}.qz small{display:block;font-size:11.5px;color:var(--sub2)}
+.qz span{display:block;height:4px;border-radius:4px;background:var(--edge);margin-top:6px}.qz u{display:block;height:100%;background:var(--g)}
 body.training #screen .qz-new{position:sticky;bottom:12px}
-/* ورود، راه‌اندازی و قطع اینترنت */
-body.training .offline-screen,body.training .login-screen{background:var(--em-bg)!important;color:#fff}
+/* ورود و قطع اینترنت */
+body.training .offline-screen,body.training .login-screen{background:var(--g)!important;color:#fff}
 body.training .offline-screen *{color:#fff}
-body.training .lg-card label{color:#101c2c!important}
-body.training .lg-card input{background:#fff!important;color:#101c2c!important}
-body.training .lg-card .lg-in{background:#fff!important;color:#5a6a80}
-body.training .lg-tabs button:not(.on){color:#4a5a70!important}
-body.training main#main h2,body.training main#main .card h3{color:#fff}
-body.training main#main :is(h1,h2,h3,h4,.card-title,.set-title){color:#fff!important}
+body.training .lg-card label{color:var(--ink2)}
+/* سربرگ تنظیمات و راهنما هم‌شکل بقیه */
+body.training #topbar{background:var(--g)!important;border:0!important;border-radius:0 0 18px 18px}
+body.training #topbar :is(h1,.tb-sub,.tb-icon){color:#fff!important}
+body.training #topbar button{background:#ffffff26!important;color:#fff!important}
+body.training #topbar .tb-icon{background:#ffffff26!important}
