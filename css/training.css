@@ -174,4 +174,35 @@ body.training #hm2-avatar{display:none}
 .h-line em.warn{background:#fff0d2;color:#8a5a00}
 .h-line button{background:var(--g);color:#fff;cursor:pointer}
 #tr-news{display:none!important}
-#tr-dash .h-card>.h-line{border:0;padding:0}
+#tr-dash .h-card>.h-line:only-child{border:0;padding:0}
+
+/* ===== خانه‌ی فشرده (بدون اسکرول) ===== */
+body.training .hm2-head{margin:calc(6px + env(safe-area-inset-top)) 0 8px!important;padding:8px 12px;border-radius:16px}
+body.training .hm2-head .hm2-greet{font-size:15px}
+body.training .hm2-head .hm2-date{font-size:11px}
+#tr-bell{position:relative;width:34px;height:34px;border-radius:11px}
+#tr-bell.dot::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#e0a100}
+#tr-bell svg,.h-quick svg{width:18px;height:18px}
+body.training #tr-dash{display:flex;flex-direction:column;gap:8px}
+body.training #tr-dash>*{margin:0}
+#tr-dash .h-card{padding:9px 10px;border-radius:16px}
+#tr-dash .h-card h3{margin:0 0 6px;font-size:13px;line-height:1.6}
+#tr-dash .h-card h3 button{padding:3px 9px;font-size:11px}
+.h-next{padding:10px 12px;border-radius:16px}
+#tr-dash .h-next small{font-size:11px;line-height:1.5}
+.h-next h2{margin:0;font-size:14.5px;line-height:1.6}
+.h-next button{padding:4px 14px;font-size:12px;min-height:0}
+.h-steps{margin:7px 0 2px}
+.h-steps u{height:4px}
+.h-three{gap:7px}
+.h-kpi,.h-quick button{min-height:52px;gap:1px;padding:4px 2px;border-radius:12px;line-height:1.5}
+.h-kpi b{font-size:17px}
+.h-kpi span{font-size:10px}
+.h-kpi small,.h-quick button{font-size:11px}
+.h-line{padding:5px 10px;border-radius:12px;font-size:12px;line-height:1.6}
+.h-line+.h-line{margin-top:5px}
+#tr-dash .h-line small{font-size:10.5px}
+.h-line em,.h-line button{padding:3px 10px;font-size:11px;min-height:0}
+/* گوشی‌های کوتاه */
+@media (max-height:660px){body.training #tr-dash{gap:5px}#tr-dash .h-card{padding:6px 8px}#tr-dash .h-card h3{margin-bottom:3px}.h-next{padding:7px 10px}.h-steps{margin:4px 0 0}.h-kpi,.h-quick button{min-height:44px}.h-quick svg{width:15px;height:15px}.h-line{padding:3px 8px}}
+body.training #screen-home.screen{padding-bottom:62px!important}
