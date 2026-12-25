@@ -33,6 +33,12 @@ window.Dashboard = (function () {
     return el('div', { className: 'dh-line' + (warn ? ' warn' : '') }, el('i', { textContent: mark }), t, el('em', { textContent: pct(value) }));
   };
 
+  const experience = () => {
+    const b = task('تجربه ماه', 'ثبت تجربه و رأی‌دادن', 'ورود', null);
+    b.lastChild.dataset.tr = 'experience';
+    return el('div', { className: 'dh-card' }, b);
+  };
+
   async function manager(db, me) {
     const [members, products, quizzes, attempts, questions, answers, pending] = await Promise.all([
       db.from('members').select('user_id, full_name, active, role'),
@@ -61,6 +67,8 @@ window.Dashboard = (function () {
       hero(total ? done.length / total : null, 'آمادگی تیم فروش', 'آزمون‌های انجام‌شده توسط فروشنده‌ها',
         [[fa(sellers.length), 'فروشنده فعال'], [fa(rows(products).length), 'محصول'], [pct(avg(done.map(ratio))), 'میانگین نمره']]),
       section('منتظر اقدام شما', [
+        sellers.length ? null : task('هنوز فروشنده‌ای ندارید', 'برای دیدن عملکرد تیم', 'افزودن', () => window.Team.open(db, me)),
+        live.size ? null : task('آزمونی منتشر نشده', 'آمادگی تیم با آزمون سنجیده می‌شود', 'ساخت', () => window.Quiz.open(db, me)),
         waiting ? task(fa(waiting) + ' جواب تمرین بدون نظر', 'تمرین فروش', 'بررسی', () => window.Practice.openAnswers(db, me)) : null,
         exp ? task(fa(exp) + ' تجربه منتظر تأیید', 'تجربه ماه', 'تأیید', () => window.Experience.open(db, me)) : null].filter(Boolean)),
       section('عملکرد تیم', team.slice(0, 5).map((s, i) => {
@@ -120,7 +128,7 @@ window.Dashboard = (function () {
     if (!me) return box().replaceChildren();
     try {
       const parts = await (me.role === 'manager' ? manager : seller)(db, me);
-      if (run === seq) box().replaceChildren(...parts.filter(Boolean));
+      if (run === seq) box().replaceChildren(...parts.filter(Boolean), experience());
     } catch (e) {
       if (run === seq) box().replaceChildren(el('p', { textContent: 'آمار بارگذاری نشد. اتصال را بررسی کنید.' }));
     }
