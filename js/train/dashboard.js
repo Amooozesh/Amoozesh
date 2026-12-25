@@ -15,18 +15,22 @@ window.Dashboard = (function () {
   };
   const rows = (r) => { if (r.error) throw r.error; return r.data || []; };
 
+  // آمارها به‌صورت سه کارت، روی لبه‌ی سربرگ
+  const stats = (kpis) => el('div', { className: 'dh-kpi' }, ...kpis.map(([v, t]) => el('div', {}, el('b', { textContent: v }), el('small', { textContent: t }))));
+  const top = (head, kpis) => el('div', { className: 'dh-top' }, el('div', { className: 'dh-hero' }, head), stats(kpis));
   const hero = (value, title, sub, kpis) => {
     const ring = el('div', { className: 'ring' }, el('i', { textContent: pct(value) }));
     ring.style.setProperty('--p', Math.round((value || 0) * 100) + '%');
-    return el('div', { className: 'dh-hero' },
-      el('div', { className: 'dh-score' }, ring, el('div', {}, el('h2', { textContent: title }), el('small', { textContent: sub }))),
-      el('div', { className: 'dh-kpi' }, ...kpis.map(([v, t]) => el('div', {}, el('b', { textContent: v }), el('small', { textContent: t })))));
+    return top(el('div', { className: 'dh-score' }, ring, el('div', {}, el('h2', { textContent: title }), el('small', { textContent: sub }))), kpis);
   };
-  // تا وقتی هیچ آزمونی انجام نشده، به‌جای ٪۰ راهنمای شروع
-  const guide = (steps, kpis) => el('div', { className: 'dh-hero' },
-    el('h2', { textContent: 'شروع کار' }),
-    el('ol', { className: 'dh-guide' }, ...steps.map(([t, ok]) => el('li', { textContent: t, className: ok ? 'ok' : '' }))),
-    el('div', { className: 'dh-kpi' }, ...kpis.map(([v, t]) => el('div', {}, el('b', { textContent: v }), el('small', { textContent: t })))));
+  // تا وقتی هیچ آزمونی انجام نشده، فقط قدم بعدی نشان داده می‌شود
+  const guide = (steps, kpis) => {
+    const count = steps.filter(([, ok]) => ok).length, next = steps.find(([, ok]) => !ok);
+    return top(el('div', { className: 'dh-todo' },
+      el('small', { textContent: 'قدم بعدی · ' + fa(count) + ' از ' + fa(steps.length) + ' انجام شده' }),
+      el('b', { textContent: next[0] }),
+      el('span', {}, ...steps.map((_, i) => el('u', { className: i < count ? 'ok' : '' })))), kpis);
+  };
   const section = (title, items, link, run) => items.length ? el('div', {},
     el('h3', {}, title, link ? el('button', { type: 'button', textContent: link, onclick: run }) : null),
     el('div', { className: 'dh-card' }, ...items)) : null;
