@@ -1,25 +1,20 @@
-/* صفحه‌ی ورودی متحرک «مبلما» — مبل ۳بعدی چرخان + نام برند */
-#mb-splash {
-  position: fixed; inset: 0; z-index: 99999;
-  display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 50% 36%, #39a199 0%, #1f6b69 50%, #0d3a3c 100%);
-  opacity: 1; transition: opacity .55s ease;
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-}
-#mb-splash.sp-hide { opacity: 0; pointer-events: none; }
-#mb-splash .sp-inner { display: flex; flex-direction: column; align-items: center; width: 100%; direction: ltr; }
-#mb-splash .sp-sofa { display: block; width: min(94vw, 460px); height: auto; aspect-ratio: 480 / 440; }
-#mb-splash .sp-line { width: 64px; height: 2px; margin: 6px 0 18px; background: #e6b84f; transform-origin: center; animation: sp-line .7s .15s ease both; }
-#mb-splash .sp-word {
-  font-family: 'Cinzel', 'Trajan Pro', 'Times New Roman', serif; font-weight: 600;
-  font-size: clamp(30px, 10vw, 44px); line-height: 1.2; white-space: nowrap;
-  letter-spacing: .1em; padding-left: .1em; color: #fff4e0;
-  animation: sp-word .8s .3s ease both;
-}
-#mb-splash .sp-word .g { color: #e6b84f; }
-#mb-splash .sp-word .ap { position: relative; top: -.08em; margin: 0 .03em 0 .01em; }
-@keyframes sp-line { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
-@keyframes sp-word { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  #mb-splash .sp-line, #mb-splash .sp-word { animation: none; }
-}
+/* صفحه‌ی ورودی: ستون‌های سه‌بعدی رو به رشد */
+#mb-splash{position:fixed;inset:0;z-index:99999;overflow:hidden;direction:ltr;background:radial-gradient(ellipse at 62% 45%,#134237,#06110f 60%,#010403);transition:opacity .55s ease}
+#mb-splash.sp-hide{opacity:0;pointer-events:none}
+#mb-splash .st{position:absolute;left:50%;top:calc(50% + 120px);perspective:1100px}
+#mb-splash .w{transform-style:preserve-3d;transform:rotateX(-13deg) rotateY(-28deg);animation:sp-cam 2.2s cubic-bezier(.2,.8,.2,1) both}
+#mb-splash .c{position:absolute;bottom:0;width:60px;height:var(--h);transform-style:preserve-3d;transform-origin:bottom;animation:sp-rise .65s cubic-bezier(.7,0,.2,1.12) var(--d) both}
+#mb-splash .c i,#mb-splash .c u{position:absolute;left:0;top:0;width:60px;height:100%}
+#mb-splash .f{transform:translateZ(30px);background:linear-gradient(105deg,#0b241e,#24604f 45%,#0b241e)}
+#mb-splash .f::after{content:"";position:absolute;inset:0 0 auto;height:4px;background:#ffd878}
+#mb-splash .f::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0000 35%,#ffffff55 50%,#0000 65%) 0 0/100% 300% no-repeat;animation:sp-sheen 2.6s ease-in-out var(--d) infinite}
+#mb-splash .s,#mb-splash .r{transform-origin:left;transform:translateZ(30px) rotateY(90deg);background:#04100d}
+#mb-splash .r{left:60px}
+#mb-splash .c u{top:-30px;height:60px;transform:rotateX(90deg);background:linear-gradient(135deg,#fff0c4,#b07a18)}
+#mb-splash .g .f{background:linear-gradient(105deg,#6e480a,#ffe39a 38%,#c58d22 62%,#5c3b06);-webkit-box-reflect:below 2px linear-gradient(#0000 75%,#0006)}
+#mb-splash .g .r,#mb-splash .g .s{background:#5a3b08}
+#mb-splash .gl{position:absolute;left:50%;top:calc(50% + 112px);width:340px;height:26px;margin-left:-170px;border-radius:50%;background:radial-gradient(#f2c56066,#0000 70%)}
+@keyframes sp-rise{from{transform:scaleY(0)}}
+@keyframes sp-cam{from{transform:rotateX(-4deg) rotateY(-52deg) scale(.8)}}
+@keyframes sp-sheen{from{background-position:0 100%}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){#mb-splash *,#mb-splash .f::before{animation:none!important}}
