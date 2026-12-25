@@ -15,38 +15,51 @@ window.Dashboard = (function () {
   };
   const rows = (r) => { if (r.error) throw r.error; return r.data || []; };
 
-  // آمارها به‌صورت سه کارت، روی لبه‌ی سربرگ
-  const stats = (kpis) => el('div', { className: 'dh-kpi' }, ...kpis.map(([v, t]) => el('div', {}, el('b', { textContent: v }), el('small', { textContent: t }))));
-  const top = (head, kpis) => el('div', { className: 'dh-top' }, el('div', { className: 'dh-hero' }, head), stats(kpis));
-  const hero = (value, title, sub, kpis) => {
-    const ring = el('div', { className: 'ring' }, el('i', { textContent: pct(value) }));
-    ring.style.setProperty('--p', Math.round((value || 0) * 100) + '%');
-    return top(el('div', { className: 'dh-score' }, ring, el('div', {}, el('h2', { textContent: title }), el('small', { textContent: sub }))), kpis);
+  const card = (title, kids, link, run) => el('div', { className: 'h-card' },
+    el('h3', {}, title, link ? el('button', { type: 'button', textContent: link, onclick: run }) : null), ...kids);
+  const summary = (kpis) => card('خلاصه وضعیت', [el('div', { className: 'h-three' }, ...kpis.map(([v, t, none]) =>
+    el('div', { className: 'h-kpi' }, v === null || v === '—' ? el('span', { textContent: none || '—' }) : el('b', { textContent: v }), el('small', { textContent: t }))))]);
+  const nextCard = (label, title, sub, parts, button) => el('div', { className: 'h-next' },
+    el('div', { className: 'h-row' }, el('div', {}, el('small', { textContent: label }), el('h2', { textContent: title })), button),
+    el('span', { className: 'h-steps' }, ...parts.map((ok) => el('u', { className: ok ? 'ok' : '' }))), el('small', { textContent: sub }));
+  const act = (textContent, onclick) => el('button', { type: 'button', textContent, onclick });
+  const ICONS = { add: 'M12 5v14M5 12h14', quiz: 'M5 4h14v17H5zM8.5 12l2 2 4-4', user: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-4 3.500-6 8-6s8 2 8 6' };
+  const quick = (icon, title, run) => {
+    const b = act('', run);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[icon] + '"/></svg>';
+    b.append(el('span', { textContent: title }));
+    return b;
   };
-  // تا وقتی هیچ آزمونی انجام نشده، فقط قدم بعدی نشان داده می‌شود
-  const guide = (steps, kpis) => {
-    const count = steps.filter(([, ok]) => ok).length, next = steps.find(([, ok]) => !ok);
-    return top(el('div', { className: 'dh-todo' },
-      el('small', { textContent: 'قدم بعدی · ' + fa(count) + ' از ' + fa(steps.length) + ' انجام شده' }),
-      el('b', { textContent: next[0] }),
-      el('span', {}, ...steps.map((_, i) => el('u', { className: i < count ? 'ok' : '' })))), kpis);
-  };
-  const section = (title, items, link, run) => items.length ? el('div', {},
-    el('h3', {}, title, link ? el('button', { type: 'button', textContent: link, onclick: run }) : null),
-    el('div', { className: 'dh-card' }, ...items)) : null;
+  const section = (title, items, link, run) => items.length ? card(title, items, link, run) : null;
   const text = (title, sub) => el('div', {}, el('b', { textContent: title }), el('small', { textContent: sub }));
-  const task = (title, sub, action, run) => el('div', { className: 'dh-line' }, text(title, sub), el('button', { type: 'button', textContent: action, onclick: run }));
-  const rank = (mark, title, sub, value, warn) => {
-    const bar = el('u', {}); bar.style.width = Math.round((value || 0) * 100) + '%';
-    const t = text(title, sub); t.append(el('span', { className: 'dh-track' }, bar));
-    return el('div', { className: 'dh-line' + (warn ? ' warn' : '') }, el('i', { textContent: mark }), t, el('em', { textContent: pct(value) }));
-  };
+  const task = (title, sub, action, run) => el('div', { className: 'h-line' }, text(title, sub), act(action, run));
+  const rank = (title, sub, badge, warn) => el('div', { className: 'h-line' }, text(title, sub), el('em', { textContent: badge, className: warn ? 'warn' : '' }));
 
   const experience = () => {
-    const b = task('تجربه ماه', 'ثبت تجربه و رأی‌دادن', 'ورود', null);
+    const b = task('تجربه ماه', 'ثبت تجربه و رأی‌دادن', 'ثبت تجربه', null);
     b.lastChild.dataset.tr = 'experience';
-    return el('div', { className: 'dh-card' }, b);
+    return el('div', { className: 'h-card' }, b);
   };
+
+  async function remind(db, me, button) {
+    button.disabled = true;
+    const r = await db.from('news').insert({ company_id: me.company_id, body: 'یادآوری: آزمون‌های خود را انجام دهید.' });
+    if (r.error) { button.disabled = false; alert('ثبت نشد.'); } else button.textContent = 'ارسال شد';
+  }
+
+  // زنگ: فهرست خبرهای تازه
+  async function news() {
+    const db = window.AppDb;
+    if (!db || !window.TrMember) return;
+    const r = await db.from('news').select('body').order('created_at', { ascending: false }).limit(20);
+    const root = document.getElementById('screen');
+    const back = act('بازگشت', () => { root.hidden = true; });
+    const items = r.error ? ['بارگذاری نشد.'] : r.data.length ? r.data.map((n) => n.body) : ['خبر تازه‌ای نیست.'];
+    root.replaceChildren(el('header', {}, el('b', { textContent: 'خبرها' }), back),
+      el('div', { className: 'pad' }, ...items.map((t) => el('section', { className: 'box' }, el('p', { textContent: t })))));
+    root.hidden = false;
+  }
+  document.getElementById('tr-bell').addEventListener('click', news);
 
   async function manager(db, me) {
     const [members, products, quizzes, attempts, questions, answers, pending] = await Promise.all([
@@ -72,21 +85,30 @@ window.Dashboard = (function () {
     }).filter((q) => q.wrong > 0).sort((a, b) => b.wrong - a.wrong).slice(0, 3);
     const waiting = rows(answers).length, exp = rows(pending).length;
     const total = sellers.length * live.size;
-    const kpis = [[fa(sellers.length), 'فروشنده فعال'], [fa(rows(products).length), 'محصول'], [pct(avg(done.map(ratio))), 'میانگین نمره']];
+    const kpis = [[fa(sellers.length), 'فروشنده فعال'], [fa(rows(products).length), 'محصول'], [pct(avg(done.map(ratio))), 'میانگین نمره', 'هنوز آزمونی نیست']];
+    const steps = [
+      ['محصولات را اضافه کنید', rows(products).length > 0, () => window.Products.open(db, me)],
+      ['فروشنده‌ها را اضافه کنید', sellers.length > 0, () => window.Team.open(db, me)],
+      ['یک آزمون منتشر کنید', live.size > 0, () => window.Quiz.open(db, me)],
+      ['آزمون فروشنده‌ها', total > 0 && done.length >= total, null]];
+    const next = steps.find(([, ok]) => !ok), count = steps.filter(([, ok]) => ok).length;
+    let button = null;
+    if (next && next[2]) button = act('انجام', next[2]);
+    else if (next) { button = act('یادآوری', () => remind(db, me, button)); }
     return [
-      done.length ? hero(done.length / total, 'آمادگی تیم فروش', 'آزمون‌های انجام‌شده توسط فروشنده‌ها', kpis)
-        : guide([['محصولات را اضافه کنید', rows(products).length > 0], ['فروشنده‌ها را اضافه کنید', sellers.length > 0],
-          ['یک آزمون منتشر کنید', live.size > 0], ['فروشنده‌ها آزمون بدهند', false]], kpis),
+      nextCard(next ? 'قدم بعدی' : 'آفرین', next ? next[0] : 'همه‌ی آزمون‌ها انجام شد',
+        fa(count) + ' از ' + fa(steps.length) + ' مرحله انجام شده', steps.map((_, i) => i < count), button),
+      summary(kpis),
+      card('کارهای سریع', [el('div', { className: 'h-three h-quick' },
+        quick('add', 'محصول جدید', () => window.Products.open(db, me)),
+        quick('quiz', 'ساخت آزمون', () => window.Quiz.open(db, me)),
+        quick('user', 'فروشنده جدید', () => window.Team.open(db, me)))]),
+      section('عملکرد تیم', team.slice(0, 5).map((s) => rank(s.name, fa(s.n) + ' از ' + fa(live.size) + ' آزمون',
+        s.n ? pct(s.score) : 'آزمون نداده', !s.n)), 'مدیریت فروشنده‌ها', () => window.Team.open(db, me)),
       section('منتظر اقدام شما', [
-        sellers.length ? null : task('هنوز فروشنده‌ای ندارید', 'فروشنده و خبر تازه', 'افزودن', () => window.Team.open(db, me)),
-        live.size ? null : task('آزمونی منتشر نشده', 'آمادگی تیم با آزمون سنجیده می‌شود', 'ساخت', () => window.Quiz.open(db, me)),
         waiting ? task(fa(waiting) + ' جواب تمرین بدون نظر', 'تمرین فروش', 'بررسی', () => window.Practice.openAnswers(db, me)) : null,
         exp ? task(fa(exp) + ' تجربه منتظر تأیید', 'تجربه ماه', 'تأیید', () => window.Experience.open(db, me)) : null].filter(Boolean)),
-      section('عملکرد تیم', team.slice(0, 5).map((s, i) => {
-        const low = live.size > 0 && s.n * 2 < live.size;
-        return rank(low ? '!' : fa(i + 1), s.name, fa(s.n) + ' از ' + fa(live.size) + ' آزمون' + (low ? '؛ نیاز به پیگیری' : ''), s.score, low);
-      }), 'فروشنده‌ها و خبرها', () => window.Team.open(db, me)),
-      section('سخت‌ترین سؤال‌ها', hard.map((q, i) => rank(fa(i + 1), q.body, 'درصد جواب غلط', q.wrong, true)))];
+      section('سخت‌ترین سؤال‌ها', hard.map((q) => rank(q.body, 'درصد جواب غلط', pct(q.wrong), true)))];
   }
 
   async function seller(db, me) {
@@ -111,26 +133,23 @@ window.Dashboard = (function () {
     const fresh = stamps.filter((s) => !seen.includes(s)).length;
     const exps = rows(experiences);
     const canVote = !rows(votes).length && exps.some((x) => x.approved && x.month === month && x.user_id !== me.user_id);
-    let resume = null;
-    if (next) {
-      const a = at(next), n = a ? Object.keys(a.answers).length : 0, count = next.questions[0].count;
-      const bar = el('u', {}); bar.style.width = Math.round(n / count * 100) + '%';
-      resume = el('div', { className: 'dh-next' }, el('small', { textContent: n ? 'ادامه از همین‌جا' : 'آزمون بعدی' }), el('h2', { textContent: next.title }),
-        el('small', { textContent: fa(n) + ' از ' + fa(count) + ' سؤال' }), el('span', { className: 'dh-track' }, bar),
-        el('button', { type: 'button', textContent: n ? 'ادامه آزمون' : 'شروع آزمون', onclick: () => window.Quiz.resume(db, me, next, a) }));
-    }
+    const n = next && at(next) ? Object.keys(at(next).answers).length : 0;
+    const resume = next ? nextCard(n ? 'ادامه از همین‌جا' : 'آزمون بعدی', next.title,
+      fa(n) + ' از ' + fa(next.questions[0].count) + ' سؤال',
+      Array.from({ length: 4 }, (_, i) => i < Math.round(n / next.questions[0].count * 4)),
+      act(n ? 'ادامه' : 'شروع', () => window.Quiz.resume(db, me, next, at(next)))) : null;
     return [
-      hero(live.length ? done.length / live.length : null, 'پیشرفت آموزشی شما', fa(done.length) + ' آزمون از ' + fa(live.length) + ' آزمون انجام شده',
-        [[!place.error && place.data ? fa(place.data) : '—', 'رتبه در تیم'], [pct(avg(done.map((q) => ratio(at(q))))), 'میانگین نمره'],
-          [fa(exps.filter((x) => x.user_id === me.user_id).length), 'تجربه ثبت‌شده']]),
       resume,
+      summary([[!place.error && place.data ? fa(place.data) : '—', 'رتبه در تیم'],
+        [pct(avg(done.map((q) => ratio(at(q))))), 'میانگین نمره', 'هنوز آزمونی نیست'],
+        [fa(exps.filter((x) => x.user_id === me.user_id).length), 'تجربه ثبت‌شده']]),
       section('کارهای شما', [
         fresh ? task('نظر تازه مدیر', fa(fresh) + ' مورد در تمرین فروش', 'دیدن', () => {
           try { localStorage.setItem(key, JSON.stringify(stamps)); } catch (e) { /* بی‌اثر */ }
           window.Practice.openAnswers(db, me);
         }) : null,
         canVote ? task('به بهترین تجربه رأی دهید', 'تجربه ماه', 'رأی', () => window.Experience.open(db, me)) : null].filter(Boolean)),
-      section('نمره آزمون‌های شما', done.slice(0, 3).map((q, i) => rank(fa(i + 1), q.title, fa(at(q).score) + ' از ' + fa(at(q).total), ratio(at(q)))),
+      section('نمره آزمون‌های شما', done.slice(0, 3).map((q) => rank(q.title, fa(at(q).score) + ' از ' + fa(at(q).total), pct(ratio(at(q))))),
         'همه', () => window.Quiz.open(db, me))];
   }
 
