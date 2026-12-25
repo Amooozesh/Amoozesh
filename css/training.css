@@ -64,3 +64,10 @@ body.training .hm2-head{box-shadow:none!important}
 body.training #hm2-avatar{outline:0;box-shadow:none}
 .dh-hero{background:#0d1b2e}
 .dh-card .dh-line b{color:#101c2c}
+/* دکمه‌ی ویس */
+.tr-field{display:block;position:relative}
+#screen .tr-field input,#screen .tr-field textarea,#tr-extra .tr-field input{padding-left:54px}
+#screen .tr-field button.tr-mic,#tr-extra .tr-field button.tr-mic{position:absolute;left:6px;top:5px;width:40px;height:40px;padding:0;margin:0;border:0;border-radius:50%;background:#0d1b2e;color:#e4c686;cursor:pointer}
+#screen .tr-field button.tr-mic.is-listening,#tr-extra .tr-field button.tr-mic.is-listening{background:#a32d2d}
+.tr-field .tr-mic[hidden]{display:none!important}
+.tr-field .mic-status{display:block;min-height:0}.mic-hint{display:block;font-size:11.5px;color:#6b7788}
