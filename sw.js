@@ -9,7 +9,7 @@
    - کتابخانه‌های حجیم/کم‌تغییر (VENDOR_ASSETS): Cache-First مثل قبل
      — چون به‌ندرت عوض می‌شن، سریع‌تره و برای حالت آفلاین مطمئن‌تره.
    ============================================================ */
-const CACHE_NAME = 'training-v6';
+const CACHE_NAME = 'training-v7';
 
 const APP_ASSETS = [
   './css/training.css',
