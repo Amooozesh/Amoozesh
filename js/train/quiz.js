@@ -19,19 +19,39 @@ window.Quiz = (function () {
     list();
   }
 
+  const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
   async function list() {
     page('آزمون‌ها', close, say('در حال بارگذاری…'));
-    const [q, a] = await Promise.all([
+    const mine = db.from('attempts').select('*');
+    const [q, a, m] = await Promise.all([
       db.from('quizzes').select('*, questions(count)').order('id', { ascending: false }),
-      db.from('attempts').select('*').eq('user_id', me.user_id)]);
-    if (q.error || a.error) return page('آزمون‌ها', close, say('بارگذاری نشد.'));
-    const items = q.data.map((quiz) => {
+      manager() ? mine : mine.eq('user_id', me.user_id),
+      manager() ? db.from('members').select('user_id, active, role') : { data: [] }]);
+    if (q.error || a.error || m.error) return page('آزمون‌ها', close, say('بارگذاری نشد.'));
+    const sellers = new Set(m.data.filter((x) => x.role === 'seller' && x.active).map((x) => x.user_id));
+    const counted = manager() ? a.data.filter((x) => sellers.has(x.user_id)) : a.data;
+    const live = new Set(q.data.filter((x) => x.published).map((x) => x.id));
+    const done = counted.filter((x) => x.done && live.has(x.quiz_id));
+    const mean = done.length ? fa(Math.round(done.reduce((t, x) => t + (x.total ? x.score / x.total : 0), 0) / done.length * 100)) + '٪' : '—';
+    const items = q.data.map((quiz, i) => {
       const at = a.data.find((x) => x.quiz_id === quiz.id), n = quiz.questions[0].count;
-      const state = manager() ? (quiz.published ? 'منتشرشده' : 'پیش‌نویس')
-        : !at ? 'شروع' : at.done ? 'انجام شد: ' + at.score + ' از ' + at.total : 'ادامه';
-      return btn(quiz.title + ' · ' + n + ' سؤال · ' + state, () => (manager() ? edit(quiz) : start(quiz, at)), 'item');
+      const taken = done.filter((x) => x.quiz_id === quiz.id).length;
+      const state = manager() ? (quiz.published ? fa(taken) + ' از ' + fa(sellers.size) + ' نفر' : 'پیش‌نویس')
+        : !at ? 'شروع' : at.done ? 'انجام شد: ' + fa(at.score) + ' از ' + fa(at.total) : 'ادامه';
+      const share = manager() ? (sellers.size ? taken / sellers.size : 0)
+        : !at ? 0 : at.done ? 1 : n ? Object.keys(at.answers).length / n : 0;
+      const bar = el('u', {}); bar.style.width = Math.round(share * 100) + '%';
+      const card = btn('', () => (manager() ? edit(quiz) : start(quiz, at)), 'item qz');
+      card.append(el('i', { textContent: fa(i + 1) }),
+        el('div', {}, el('b', { textContent: quiz.title }), el('small', { textContent: fa(n) + ' سؤال · ' + state }), el('span', {}, bar)));
+      return card;
     });
-    page('آزمون‌ها', close, manager() ? btn('+ ساخت آزمون', create) : null, ...(items.length ? items : [say('هنوز آزمونی نیست.')]));
+    const stats = [[fa(manager() ? q.data.length : live.size), 'آزمون'],
+      [fa(manager() ? sellers.size : done.length), manager() ? 'فروشنده' : 'انجام‌شده'], [mean, 'میانگین']];
+    page('آزمون‌ها', close,
+      el('div', { className: 'qz-stats' }, ...stats.map(([v, t]) => el('div', {}, el('b', { textContent: v }), el('small', { textContent: t })))),
+      ...(items.length ? items : [say('هنوز آزمونی نیست.')]),
+      manager() ? btn('+ ساخت آزمون', create, 'btn qz-new') : null);
   }
 
   async function start(quiz, attempt) {

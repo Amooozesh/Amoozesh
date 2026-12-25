@@ -18,12 +18,11 @@
     const head = document.createElement('header'), pad = document.createElement('div');
     head.append(Object.assign(document.createElement('b'), { textContent: 'بیشتر' }), item('بازگشت', () => { root.hidden = true; }));
     head.lastChild.className = '';
-    pad.className = 'pad';
-    if (m) pad.append(item('🏆 تجربه ماه', () => window.Experience.open(window.AppDb, m)));
-    if (m && m.role === 'manager') pad.append(item('👥 خبرها و فروشنده‌ها', () => window.Team.open(window.AppDb, m)));
-    pad.append(...(window.TrOwner ? [item('🏢 شرکت‌ها و اشتراک', () => window.Company.owner(window.AppDb))] : []),
-      item('⚙️ تنظیمات', go('settings')), item('❓ راهنما', go('help')),
-      item('🚪 خروج', async () => { await window.AppDb.auth.signOut(); location.reload(); }));
+    pad.className = 'pad more-pad';
+    pad.append(...(window.TrOwner ? [item('شرکت‌ها و اشتراک', () => window.Company.owner(window.AppDb))] : []),
+      item('تنظیمات', go('settings')), item('راهنما', go('help')),
+      item('خروج', async () => { await window.AppDb.auth.signOut(); location.reload(); }));
+    pad.lastChild.classList.add('danger');
     root.replaceChildren(head, pad); root.hidden = false;
   }
   document.addEventListener('click', (e) => {

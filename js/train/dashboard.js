@@ -22,6 +22,11 @@ window.Dashboard = (function () {
       el('div', { className: 'dh-score' }, ring, el('div', {}, el('h2', { textContent: title }), el('small', { textContent: sub }))),
       el('div', { className: 'dh-kpi' }, ...kpis.map(([v, t]) => el('div', {}, el('b', { textContent: v }), el('small', { textContent: t })))));
   };
+  // تا وقتی هیچ آزمونی انجام نشده، به‌جای ٪۰ راهنمای شروع
+  const guide = (steps, kpis) => el('div', { className: 'dh-hero' },
+    el('h2', { textContent: 'شروع کار' }),
+    el('ol', { className: 'dh-guide' }, ...steps.map(([t, ok]) => el('li', { textContent: t, className: ok ? 'ok' : '' }))),
+    el('div', { className: 'dh-kpi' }, ...kpis.map(([v, t]) => el('div', {}, el('b', { textContent: v }), el('small', { textContent: t })))));
   const section = (title, items, link, run) => items.length ? el('div', {},
     el('h3', {}, title, link ? el('button', { type: 'button', textContent: link, onclick: run }) : null),
     el('div', { className: 'dh-card' }, ...items)) : null;
@@ -63,18 +68,20 @@ window.Dashboard = (function () {
     }).filter((q) => q.wrong > 0).sort((a, b) => b.wrong - a.wrong).slice(0, 3);
     const waiting = rows(answers).length, exp = rows(pending).length;
     const total = sellers.length * live.size;
+    const kpis = [[fa(sellers.length), 'فروشنده فعال'], [fa(rows(products).length), 'محصول'], [pct(avg(done.map(ratio))), 'میانگین نمره']];
     return [
-      hero(total ? done.length / total : null, 'آمادگی تیم فروش', 'آزمون‌های انجام‌شده توسط فروشنده‌ها',
-        [[fa(sellers.length), 'فروشنده فعال'], [fa(rows(products).length), 'محصول'], [pct(avg(done.map(ratio))), 'میانگین نمره']]),
+      done.length ? hero(done.length / total, 'آمادگی تیم فروش', 'آزمون‌های انجام‌شده توسط فروشنده‌ها', kpis)
+        : guide([['محصولات را اضافه کنید', rows(products).length > 0], ['فروشنده‌ها را اضافه کنید', sellers.length > 0],
+          ['یک آزمون منتشر کنید', live.size > 0], ['فروشنده‌ها آزمون بدهند', false]], kpis),
       section('منتظر اقدام شما', [
-        sellers.length ? null : task('هنوز فروشنده‌ای ندارید', 'برای دیدن عملکرد تیم', 'افزودن', () => window.Team.open(db, me)),
+        sellers.length ? null : task('هنوز فروشنده‌ای ندارید', 'فروشنده و خبر تازه', 'افزودن', () => window.Team.open(db, me)),
         live.size ? null : task('آزمونی منتشر نشده', 'آمادگی تیم با آزمون سنجیده می‌شود', 'ساخت', () => window.Quiz.open(db, me)),
         waiting ? task(fa(waiting) + ' جواب تمرین بدون نظر', 'تمرین فروش', 'بررسی', () => window.Practice.openAnswers(db, me)) : null,
         exp ? task(fa(exp) + ' تجربه منتظر تأیید', 'تجربه ماه', 'تأیید', () => window.Experience.open(db, me)) : null].filter(Boolean)),
       section('عملکرد تیم', team.slice(0, 5).map((s, i) => {
         const low = live.size > 0 && s.n * 2 < live.size;
         return rank(low ? '!' : fa(i + 1), s.name, fa(s.n) + ' از ' + fa(live.size) + ' آزمون' + (low ? '؛ نیاز به پیگیری' : ''), s.score, low);
-      }), 'همه فروشنده‌ها', () => window.Team.open(db, me)),
+      }), 'فروشنده‌ها و خبرها', () => window.Team.open(db, me)),
       section('سخت‌ترین سؤال‌ها', hard.map((q, i) => rank(fa(i + 1), q.body, 'درصد جواب غلط', q.wrong, true)))];
   }
 
