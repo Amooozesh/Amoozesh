@@ -50,17 +50,27 @@ window.Dashboard = (function () {
   let todo = [];
   const close = () => { document.getElementById('screen').hidden = true; };
 
+  // نقطه‌ی زنگ برای فروشنده: آخرین خبرِ دیده‌شده روی همین گوشی نگه داشته می‌شود
+  const seenKey = (me) => 'tr-news-seen-' + me.user_id;
+  const readSeen = (me) => { try { return Number(localStorage.getItem(seenKey(me))) || 0; } catch (e) { return 0; } };
+  const bell = () => document.getElementById('tr-bell');
+
   // زنگ: کارهای منتظر مدیر و خبرهای تازه
   async function news() {
     const db = window.AppDb;
     if (!db || !window.TrMember) return;
-    const r = await db.from('news').select('body').order('created_at', { ascending: false }).limit(20);
+    const r = await db.from('news').select('id, body').order('created_at', { ascending: false }).limit(20);
     const root = document.getElementById('screen');
     const back = act('بازگشت', close);
     const items = r.error ? ['بارگذاری نشد.'] : r.data.length ? r.data.map((n) => n.body) : ['خبر تازه‌ای نیست.'];
     root.replaceChildren(el('header', {}, el('b', { textContent: 'خبرها' }), back),
       el('div', { className: 'pad' }, ...todo, ...items.map((t) => el('section', { className: 'box' }, el('p', { textContent: t })))));
     root.hidden = false;
+    const me = window.TrMember;
+    if (!r.error && me.role === 'seller') {
+      try { localStorage.setItem(seenKey(me), String(Math.max(0, ...r.data.map((n) => n.id)))); } catch (e) { /* بی‌اثر */ }
+      bell().classList.remove('dot');
+    }
   }
   document.getElementById('tr-bell').addEventListener('click', news);
 
@@ -159,7 +169,12 @@ window.Dashboard = (function () {
       const parts = await (me.role === 'manager' ? manager : seller)(db, me);
       if (run === seq) {
         box().replaceChildren(...parts.filter(Boolean), experience());
-        document.getElementById('tr-bell').classList.toggle('dot', todo.length > 0);
+        let unread = false;
+        if (me.role === 'seller') {
+          const last = await db.from('news').select('id').order('id', { ascending: false }).limit(1);
+          unread = !!(last.data && last.data.length && last.data[0].id > readSeen(me));
+        }
+        if (run === seq) bell().classList.toggle('dot', todo.length > 0 || unread);
       }
     } catch (e) {
       if (run === seq) box().replaceChildren(el('p', { textContent: 'آمار بارگذاری نشد. اتصال را بررسی کنید.' }));
