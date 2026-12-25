@@ -1,11 +1,11 @@
-/* صفحه‌ی ورودی متحرک: حداقل ۱.۹ ثانیه نشان داده می‌شود و بعد از آماده شدن صفحه محو می‌شود. */
+/* صفحه‌ی ورودی متحرک: حداقل ۲.۴ ثانیه نشان داده می‌شود و بعد از آماده شدن صفحه محو می‌شود. */
 (function () {
   var el = document.getElementById('mb-splash');
   if (!el) return;
-  var MIN = 1900, MAX = 7000, t0 = Date.now(), closed = false;
+  var MIN = 2400, MAX = 7000, t0 = Date.now(), closed = false;
   var meta = document.querySelector('meta[name="theme-color"]');
   var oldColor = meta ? meta.getAttribute('content') : null;
-  if (meta) meta.setAttribute('content', '#1a5f5e');
+  if (meta) meta.setAttribute('content', '#06110f');
   function close() {
     if (closed) return; closed = true;
     if (meta && oldColor) meta.setAttribute('content', oldColor);
