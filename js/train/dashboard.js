@@ -47,27 +47,29 @@ window.Dashboard = (function () {
     if (r.error) { button.disabled = false; alert('ثبت نشد.'); } else button.textContent = 'ارسال شد';
   }
 
-  // زنگ: فهرست خبرهای تازه
+  let todo = [];
+  const close = () => { document.getElementById('screen').hidden = true; };
+
+  // زنگ: کارهای منتظر مدیر و خبرهای تازه
   async function news() {
     const db = window.AppDb;
     if (!db || !window.TrMember) return;
     const r = await db.from('news').select('body').order('created_at', { ascending: false }).limit(20);
     const root = document.getElementById('screen');
-    const back = act('بازگشت', () => { root.hidden = true; });
+    const back = act('بازگشت', close);
     const items = r.error ? ['بارگذاری نشد.'] : r.data.length ? r.data.map((n) => n.body) : ['خبر تازه‌ای نیست.'];
     root.replaceChildren(el('header', {}, el('b', { textContent: 'خبرها' }), back),
-      el('div', { className: 'pad' }, ...items.map((t) => el('section', { className: 'box' }, el('p', { textContent: t })))));
+      el('div', { className: 'pad' }, ...todo, ...items.map((t) => el('section', { className: 'box' }, el('p', { textContent: t })))));
     root.hidden = false;
   }
   document.getElementById('tr-bell').addEventListener('click', news);
 
   async function manager(db, me) {
-    const [members, products, quizzes, attempts, questions, answers, pending] = await Promise.all([
+    const [members, products, quizzes, attempts, answers, pending] = await Promise.all([
       db.from('members').select('user_id, full_name, active, role'),
       db.from('products').select('id'),
       db.from('quizzes').select('id, published'),
-      db.from('attempts').select('quiz_id, user_id, done, score, total, answers'),
-      db.from('questions').select('id, quiz_id, body, correct'),
+      db.from('attempts').select('quiz_id, user_id, done, score, total'),
       db.from('practice_answers').select('id').eq('feedback', ''),
       db.from('experiences').select('id').eq('approved', false)]);
     const sellers = rows(members).filter((m) => m.role === 'seller' && m.active);
@@ -79,13 +81,12 @@ window.Dashboard = (function () {
       const mine = done.filter((a) => a.user_id === s.user_id);
       return { name: s.full_name, n: mine.length, score: avg(mine.map(ratio)) };
     }).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-    const hard = rows(questions).filter((q) => live.has(q.quiz_id)).map((q) => {
-      const got = all.filter((a) => a.answers && q.id in a.answers);
-      return { body: q.body, wrong: got.length ? got.filter((a) => a.answers[q.id] !== q.correct).length / got.length : 0 };
-    }).filter((q) => q.wrong > 0).sort((a, b) => b.wrong - a.wrong).slice(0, 3);
     const waiting = rows(answers).length, exp = rows(pending).length;
     const total = sellers.length * live.size;
     const kpis = [[fa(sellers.length), 'فروشنده فعال'], [fa(rows(products).length), 'محصول'], [pct(avg(done.map(ratio))), 'میانگین نمره', 'هنوز آزمونی نیست']];
+    todo = [
+      waiting ? task(fa(waiting) + ' جواب تمرین بدون نظر', 'تمرین فروش', 'بررسی', () => { close(); window.Practice.openAnswers(db, me); }) : null,
+      exp ? task(fa(exp) + ' تجربه منتظر تأیید', 'تجربه ماه', 'تأیید', () => { close(); window.Experience.open(db, me); }) : null].filter(Boolean);
     const steps = [
       ['محصولات را اضافه کنید', rows(products).length > 0, () => window.Products.open(db, me)],
       ['فروشنده‌ها را اضافه کنید', sellers.length > 0, () => window.Team.open(db, me)],
@@ -103,12 +104,8 @@ window.Dashboard = (function () {
         quick('add', 'محصول جدید', () => window.Products.open(db, me)),
         quick('quiz', 'ساخت آزمون', () => window.Quiz.open(db, me)),
         quick('user', 'فروشنده جدید', () => window.Team.open(db, me)))]),
-      section('عملکرد تیم', team.slice(0, 5).map((s) => rank(s.name, fa(s.n) + ' از ' + fa(live.size) + ' آزمون',
-        s.n ? pct(s.score) : 'آزمون نداده', !s.n)), 'مدیریت فروشنده‌ها', () => window.Team.open(db, me)),
-      section('منتظر اقدام شما', [
-        waiting ? task(fa(waiting) + ' جواب تمرین بدون نظر', 'تمرین فروش', 'بررسی', () => window.Practice.openAnswers(db, me)) : null,
-        exp ? task(fa(exp) + ' تجربه منتظر تأیید', 'تجربه ماه', 'تأیید', () => window.Experience.open(db, me)) : null].filter(Boolean)),
-      section('سخت‌ترین سؤال‌ها', hard.map((q) => rank(q.body, 'درصد جواب غلط', pct(q.wrong), true)))];
+      section('عملکرد تیم', team.slice(0, 2).map((s) => rank(s.name, fa(s.n) + ' از ' + fa(live.size) + ' آزمون',
+        s.n ? pct(s.score) : 'آزمون نداده', !s.n)), 'مدیریت فروشنده‌ها', () => window.Team.open(db, me))];
   }
 
   async function seller(db, me) {
@@ -149,16 +146,21 @@ window.Dashboard = (function () {
           window.Practice.openAnswers(db, me);
         }) : null,
         canVote ? task('به بهترین تجربه رأی دهید', 'تجربه ماه', 'رأی', () => window.Experience.open(db, me)) : null].filter(Boolean)),
-      section('نمره آزمون‌های شما', done.slice(0, 3).map((q) => rank(q.title, fa(at(q).score) + ' از ' + fa(at(q).total), pct(ratio(at(q))))),
+      section('نمره آزمون‌های شما', done.slice(0, 2).map((q) => rank(q.title, fa(at(q).score) + ' از ' + fa(at(q).total), pct(ratio(at(q))))),
         'همه', () => window.Quiz.open(db, me))];
   }
 
   async function refresh() {
     const me = window.TrMember, db = window.AppDb, run = ++seq;
+    todo = [];
+    document.getElementById('tr-bell').classList.remove('dot');
     if (!me) return box().replaceChildren();
     try {
       const parts = await (me.role === 'manager' ? manager : seller)(db, me);
-      if (run === seq) box().replaceChildren(...parts.filter(Boolean), experience());
+      if (run === seq) {
+        box().replaceChildren(...parts.filter(Boolean), experience());
+        document.getElementById('tr-bell').classList.toggle('dot', todo.length > 0);
+      }
     } catch (e) {
       if (run === seq) box().replaceChildren(el('p', { textContent: 'آمار بارگذاری نشد. اتصال را بررسی کنید.' }));
     }
