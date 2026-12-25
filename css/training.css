@@ -206,3 +206,28 @@ body.training #tr-dash>*{margin:0}
 /* گوشی‌های کوتاه */
 @media (max-height:660px){body.training #tr-dash{gap:5px}#tr-dash .h-card{padding:6px 8px}#tr-dash .h-card h3{margin-bottom:3px}.h-next{padding:7px 10px}.h-steps{margin:4px 0 0}.h-kpi,.h-quick button{min-height:44px}.h-quick svg{width:15px;height:15px}.h-line{padding:3px 8px}}
 body.training #screen-home.screen{padding-bottom:62px!important}
+/* ===== ظاهر یکدست صفحه‌های داخلی ===== */
+body.training #screen{background:#eef2f1;font-size:13px;line-height:1.7}
+body.training #screen header{background:#fff;color:var(--ink2);border:1px solid var(--edge);border-radius:16px;margin:calc(6px + env(safe-area-inset-top)) 14px 0;padding:8px 12px;min-height:34px}
+body.training #screen header>b{font-size:15px}
+body.training #screen header button{background:#e6f3ef;border:0;border-radius:11px;color:var(--g);font-weight:700;font-size:11.5px;padding:5px 12px;min-height:0}
+body.training #screen .pad{padding:8px 14px 16px;gap:8px}
+body.training #screen .box{border:1px solid var(--edge);border-radius:16px;box-shadow:none;padding:0 10px 10px}
+body.training #screen .box h3{background:none;color:var(--ink2);font-size:13px;margin:0 -10px 4px;padding:9px 10px 2px}
+body.training #screen .box>p:first-child{margin-top:10px}
+body.training #screen button{border:1px solid var(--edge);border-radius:12px;padding:7px 12px;font-size:12px;min-height:0;background:#fff}
+body.training #screen .btn{background:var(--g);border-color:var(--g);color:#fff}
+body.training #screen .ghost:not(header button),body.training #screen .box>button.ghost{background:#e6f3ef;border-color:#e6f3ef;color:var(--g);font-weight:700}
+body.training #screen .box>button.item{background:#fff;border-color:var(--edge);color:var(--ink2);font-weight:400}
+body.training #screen .item{box-shadow:none;margin-bottom:5px;font-size:12.5px;padding:9px 11px}
+body.training #screen .item.on{background:#eaf6f2;border:2px solid var(--g)}
+body.training #screen .item.qz{margin:0;background:#fff}
+body.training #screen .btn.qz-new{background:var(--g);color:#fff}
+body.training #screen .danger,body.training #screen .box>button.danger{color:#b3261e;border-color:#efc4c0;background:#fff5f4}
+body.training #screen input,body.training #screen textarea,body.training #screen select{border-radius:12px;padding:8px 10px;margin:4px 0;font-size:16px}
+body.training #screen .tr-field input,body.training #screen .tr-field textarea{padding-left:54px}
+body.training #screen .tr-field button.tr-mic{background:var(--g);border:0;border-radius:50%;padding:0;width:34px;height:34px;color:#fff}
+body.training #screen .tr-field button.tr-mic.is-listening{background:#a32d2d}
+body.training #screen .more-pad .item{background:#fff;padding:11px 12px;margin:0}
+body.training #screen .more-pad .item.danger{background:#fff5f4;margin-top:8px}
+body.training #screen .box>button.item.on{background:#eaf6f2;border:2px solid var(--g)}
