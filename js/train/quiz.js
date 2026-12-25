@@ -131,5 +131,10 @@ window.Quiz = (function () {
         if (r.error) fail(); else list();
       }, 'ghost danger'));
   }
-  return { open };
+  function resume(database, member, quiz, attempt) {
+    db = database; me = member; root = document.getElementById('screen');
+    root.hidden = false;
+    start(quiz, attempt);
+  }
+  return { open, resume };
 })();

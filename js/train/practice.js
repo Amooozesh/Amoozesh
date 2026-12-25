@@ -93,5 +93,10 @@ window.Practice = (function () {
         ...(me.role === 'manager' ? [reply, save] : [say('نظر مدیر: ' + (a.feedback || 'هنوز ثبت نشده'))]));
     }) : [say('هنوز جوابی ثبت نشده است.')]));
   }
-  return { open };
+  function openAnswers(database, member) {
+    db = database; me = member; root = document.getElementById('screen');
+    root.hidden = false;
+    answers();
+  }
+  return { open, openAnswers, cleanup };
 })();
