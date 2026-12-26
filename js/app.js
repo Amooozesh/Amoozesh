@@ -5924,87 +5924,39 @@ const App = (() => {
   /* ---------- تنظیمات ---------- */
 
   function renderSettings() {
-    const s = state.settings;
+    const me = window.TrMember, user = Backend.getUser();
+    const role = window.TrOwner ? 'صاحب اپ' : me && me.role === 'manager' ? 'مدیر' : 'فروشنده';
+    const row = (t, v) => `<div class="od-info-row"><span class="lbl">${t}</span><span class="val">${Utils.esc(v || '—')}</span></div>`;
+    const manager = me && me.role === 'manager';
     $id('settings-content').innerHTML = `
-      <div class="set-card">
-        <div class="set-title">حساب کاربری</div>
-        <div class="od-info-row"><span class="lbl">👤 نام</span><span class="val">${Utils.esc(userLabel() || '—')}</span></div>
-        <div class="od-info-row"><span class="lbl">📧 ایمیل</span><span class="val" dir="ltr" style="unicode-bidi:embed">${Utils.esc(Backend.isActive() && Backend.getUser() ? Backend.getUser().email : '—')}</span></div>
-        <div class="od-info-row"><span class="lbl">نقش</span><span class="val">${Backend.isAdmin() ? (String((Backend.getUser() || {}).email || '').toLowerCase() === '1989alikh1368@gmail.com' ? '👑 صاحب و مدیر اصلی' : 'مدیر') : 'کاربر'}</span></div>
-        ${(Backend.isActive() && !Backend.isAdmin()) ? (() => {
-          const u = Backend.getUser();
-          const planLabels = { trial: 'آزمایشی', basic: 'پایه', pro: 'حرفه\u200cای', business: 'سازمانی' };
-          const planLabel = planLabels[u.plan_name] || u.plan_name || '—';
-          const expLabel = u.plan_expires_at ? Utils.faDate(u.plan_expires_at) : 'نامحدود';
-          return `<div class="od-info-row"><span class="lbl">💳 پلن</span><span class="val">${Utils.esc(planLabel)}</span></div>
-          <div class="od-info-row"><span class="lbl">📅 انقضا</span><span class="val">${Utils.esc(expLabel)}</span></div>`;
-        })() : ''}
-        ${Backend.isActive() ? `<div class="btn-row" style="margin-top:10px">
-          ${Backend.isAdmin() ? '<button class="btn btn-primary btn-sm" id="set-admin" style="flex:1">🛡 مدیریت کاربران</button>' : '<button class="btn btn-primary btn-sm" id="set-sub" style="flex:1">💳 اشتراک من</button>'}
-          <button class="btn btn-ghost btn-sm" id="set-logout" style="flex:1">خروج از حساب</button>
-        </div>` : ''}
-      </div>
+      <div class="set-card"><div class="set-title">حساب کاربری</div>
+        ${row('نام', (me && me.full_name) || userLabel())}${row('نام کاربری', String((user && user.email) || '').split('@')[0])}${row('نقش', role)}
+        <div class="btn-row">${manager ? '<button class="btn btn-primary btn-sm" id="set-team" style="flex:1">مدیریت فروشنده‌ها</button>' : ''}
+          <button class="btn btn-ghost btn-sm" id="set-logout" style="flex:1">خروج از حساب</button></div></div>
+      <div class="set-card"><div class="set-title">اعلان گوشی</div>
+        <button class="btn btn-primary btn-sm" id="set-push" style="width:100%" disabled>…</button></div>
+      <div class="set-card"><button class="btn btn-ghost btn-sm" id="set-support" style="width:100%">پشتیبانی</button></div>
+      <div class="about-line">آموزش فروش</div>`;
+    if (manager) $id('set-team').onclick = () => window.Team.open(window.AppDb, me);
+    $id('set-logout').onclick = handleLogout;
+    $id('set-support').onclick = () => showScreen('support');
+    paintPush();
+  }
 
-      ${Backend.isActive() ? `<div class="set-card">
-        <div class="set-title">پشتیبان‌گیری</div>
-        <div class="set-hint" style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:8px">فایل‌ها و مشتری‌هایت را به‌صورت متن کپی کن و در یادداشت یا «پیام‌های ذخیره‌شده»ی تلگرام نگه دار.</div>
-        <button class="btn btn-primary btn-sm" id="set-backup" style="width:100%">📋 کپی پشتیبان (فایل‌ها و مشتری‌ها)</button>
-      </div>` : ''}
-
-      <div class="set-card">
-        <div class="set-title">سایر</div>
-        <button class="btn btn-ghost btn-sm" id="set-support" style="width:100%;margin-bottom:8px">💬 پشتیبانی</button>
-<button class="btn btn-danger btn-sm" id="set-wipe" style="width:100%">🗑 پاک کردن داده‌های من</button>
-      </div>
-
-      <div class="about-line">Moble'Ma — نسخه ۱٫۰${Backend.isActive() ? ' • سیستم حساب کاربری' : ''}<br>${Backend.isActive() ? 'اطلاعات شما بهصورت امن در سرور ذخیره می‌شود' : 'بدون نیاز به اینترنت • داده‌ها روی گوشی ذخیره می‌شود'}</div>`;
-
-    const setBackup = $id('set-backup');
-    if (setBackup) setBackup.onclick = () => Backup.exportAll({ showToast, showSheet });
-    const setSub = $id('set-sub');
-    if (setSub) setSub.onclick = () => showScreen('subscription');
-    const setAdmin = $id('set-admin');
-    if (setAdmin) setAdmin.onclick = () => showScreen('admin');
-    const setSupport = $id('set-support');
-      if (setSupport) setSupport.onclick = () => showScreen('support');
-      const setLogout = $id('set-logout');
-    if (setLogout) setLogout.onclick = handleLogout;
-    $id('set-wipe').onclick = async () => {
-      const wipeTitle = Backend.isActive() ? 'پاک کردن داده‌های حساب من' : 'پاک کردن همه داده‌ها';
-      const wipeMsg = Backend.isActive()
-        ? 'همه سفارش‌ها، محصولات دستی (کد اختیاری) و تنظیمات حساب شما حذف می‌شود (فایل انبار مشترک باقی می‌ماند). مطمئن هستید؟'
-        : 'همه محصولات، فایل‌ها، محصولات دستی (کد اختیاری) و سفارش‌ها از گوشی حذف می‌شود. مطمئن هستید؟';
-      const r1 = await showDialog({
-        title: wipeTitle,
-        message: wipeMsg,
-        buttons: [
-          { label: 'انصراف', value: false },
-          { label: 'ادامه', value: true, kind: 'btn-danger' }
-        ]
-      });
-      if (!r1) return;
-      const r2 = await showDialog({
-        title: 'تأیید نهایی',
-        message: 'این عمل قابل بازگشت نیست. داده‌ها برای همیشه پاک شود؟',
-        buttons: [
-          { label: 'انصراف', value: false },
-          { label: 'بله، پاک کن', value: true, kind: 'btn-danger' }
-        ]
-      });
-      if (!r2) return;
-      await DB.wipeAll();
-      state.products = [];
-      state.orders = [];
-      state.files = { 1: null, 2: null };
-      state.settings = { priceUnit: 'rial', wh1Name: 'انبار ۱', wh2Name: 'انبار ۲' };
-      Searcher.setProducts([]);
-      await Aliases.init();
-      Searcher.setAliases(Aliases.getAll());
-      await PackSize.init();
-      await CustomProducts.removeAll();
-      await OrderManager.init();
-      showToast('همه داده‌ها پاک شد', 'success');
-      showScreen('home');
+  async function paintPush() {
+    const b = $id('set-push'); if (!b) return;
+    const labels = { on: 'خاموش کردن اعلان', off: 'فعال کردن اعلان', denied: 'اعلان در مرورگر مسدود است', install: 'اول اپ را به صفحه‌ی اصلی اضافه کن', unsupported: 'این مرورگر اعلان ندارد' };
+    const { state: st } = await Push.status();
+    b.textContent = labels[st] || labels.off;
+    b.disabled = st !== 'on' && st !== 'off';
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        if (st === 'on') await Push.disable(); else await Push.enable();
+      } catch (e) {
+        showToast(e && e.userFacing ? e.message : 'اعلان فعال نشد؛ اتصال را بررسی کن.', 'error');
+      }
+      paintPush();
     };
   }
 

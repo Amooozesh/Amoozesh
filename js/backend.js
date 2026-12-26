@@ -1577,9 +1577,9 @@ const Backend = (() => {
   /* درخواست‌های دیده‌نشده‌ی «می‌خواهم ببینم» */
   /* ---------- اعلان روی گوشی (Web Push) ---------- */
   async function getPushPublicKey() {
-    const { data, error } = await supabase.rpc('push_public_key');
+    const { data, error } = await supabase.functions.invoke('send-push', { body: { action: 'key' } });
     if (error) throw error;
-    return data || null;
+    return (data && data.key) || null;
   }
   async function savePushSubscription(s) {
     const { error } = await supabase.rpc('push_save_subscription', { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth, p_ua: s.userAgent || null });

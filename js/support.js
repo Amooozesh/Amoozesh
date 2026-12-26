@@ -21,18 +21,18 @@ const Support = (() => {
 
   async function unreadCount() {
     if (!Backend.isActive()) return { count: 0, admin: false };
-    return { count: Number(await Backend.supportUnreadCount()) || 0, admin: Backend.isAdmin() };
+    return { count: Number(await Backend.supportUnreadCount()) || 0, admin: window.TrOwner === true };
   }
 
   async function load() {
-    st.admin = Backend.isAdmin();
+    st.admin = window.TrOwner === true;
     st.list = st.admin ? await Backend.supportAdminList(st.filter) : await Backend.supportMyList();
   }
 
   async function render() {
     const r = root(); if (!r) return;
     if (!Backend.isActive()) { r.innerHTML = '<div class="info-note">برای استفاده از پشتیبانی باید وارد حساب خودت شوی.</div>'; return; }
-    st.admin = Backend.isAdmin();
+    st.admin = window.TrOwner === true;
     paint();                       // اول قالب، بعد داده؛ خطای شبکه صفحه را خالی نمی‌کند
     st.loading = true; paintList();
     try { await load(); } catch (e) { st.list = []; ctx.showToast('خطا در دریافت پیام‌ها: ' + Backend.faErr(e), 'error'); }
