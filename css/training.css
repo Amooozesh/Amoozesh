@@ -231,3 +231,14 @@ body.training #screen .tr-field button.tr-mic.is-listening{background:#a32d2d}
 body.training #screen .more-pad .item{background:#fff;padding:11px 12px;margin:0}
 body.training #screen .more-pad .item.danger{background:#fff5f4;margin-top:8px}
 body.training #screen .box>button.item.on{background:#eaf6f2;border:2px solid var(--g)}
+/* ===== تنظیمات و پشتیبانی هم‌سبک خانه ===== */
+body.training #topbar{background:#fff!important;border:1px solid var(--edge)!important;border-radius:16px;margin:calc(6px + env(safe-area-inset-top)) 14px 0;padding:6px 10px;min-height:0}
+body.training #topbar :is(h1,.tb-sub,.tb-icon){color:var(--ink2)!important}
+body.training #topbar h1{font-size:15px}
+body.training #topbar button,body.training #topbar .tb-icon{background:#e6f3ef!important;color:var(--g)!important;width:auto;min-width:32px;height:32px;min-height:0;border-radius:11px}
+body.training :is(#screen-settings,#screen-support) :is(.set-card,.sp-card){background:#fff;border:1px solid var(--edge)!important;border-radius:16px;box-shadow:none;padding:10px;margin-bottom:8px}
+body.training #screen-settings .set-card::before{display:none}
+body.training #screen-settings .set-title{font-size:13px;margin-bottom:6px}
+body.training #screen-settings .od-info-row{padding:5px 0;font-size:12.5px}
+body.training :is(#screen-settings,#screen-support) .btn{min-height:0;padding:8px 12px;font-size:12px;border-radius:12px;box-shadow:none}
+body.training #screen-settings .btn-row{margin-top:8px}
