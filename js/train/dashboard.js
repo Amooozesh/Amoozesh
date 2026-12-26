@@ -174,7 +174,13 @@ window.Dashboard = (function () {
           const last = await db.from('news').select('id').order('id', { ascending: false }).limit(1);
           unread = !!(last.data && last.data.length && last.data[0].id > readSeen(me));
         }
+        const help = await db.rpc('support_unread_count');
+        if (run === seq && help.data > 0) {
+          todo.push(task(fa(help.data) + ' پیام پشتیبانی', 'پشتیبانی', 'دیدن', () => { close(); window.AppNav.show('support'); }));
+        }
         if (run === seq) bell().classList.toggle('dot', todo.length > 0 || unread);
+        // باز شدن اپ با لمسِ اعلان پشتیبانی
+        if (run === seq && location.hash === '#support') { history.replaceState(null, '', location.pathname); window.AppNav.show('support'); }
       }
     } catch (e) {
       if (run === seq) box().replaceChildren(el('p', { textContent: 'آمار بارگذاری نشد. اتصال را بررسی کنید.' }));
